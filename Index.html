@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0803">
+<title>One Less</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#0a0803;color:#fff8e6;padding:18px 16px 100px}
+h1{text-align:center;margin:5px}.tag{text-align:center;color:#e8c052}
+.card{background:#1c160b;border:1px solid #a98a3e;border-radius:24px;padding:18px;margin:14px 0}
+.big{width:240px;height:240px;border-radius:50%;margin:20px auto;background:#2a2110;border:14px solid #c9a13f;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 40px #8a6d1f}
+.big b{font-size:72px}.gold{color:#e8c052}
+.row{display:flex;gap:12px}.row .card{flex:1;text-align:center}
+button{background:#d9b64f;border:0;border-radius:18px;padding:15px;font-weight:bold;font-size:17px;width:100%}
+input{width:100%;padding:13px;margin:8px 0;border-radius:14px;background:#000;color:#fff;border:1px solid #a98a3e}
+nav{position:fixed;left:12px;right:12px;bottom:12px;display:flex;background:#14100a;border:1px solid #a98a3e;border-radius:24px;overflow:hidden}
+nav div{flex:1;text-align:center;padding:17px;font-weight:bold}
+nav .on{background:#d9b64f;color:#000}
+.page{display:none}.page.on{display:block}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{display:flex;align-items:end;gap:8px;height:120px}
+.bar div{flex:1;background:#d9b64f;border-radius:8px 8px 0 0;min-height:8px}
+small{color:#c6b287}
+#installBtn{display:none;margin-bottom:14px;font-size:20px;padding:18px}
+</style></head><body>
+<button id="installBtn" onclick="installApp()">Install App</button>
+<h1>One Less</h1><div class="tag">Less today. More tomorrow.</div>
+<section id="homePage" class="page on">
+<div class="big" onclick="addNow()"><span class="gold">COUNT</span><b id="count">0</b><span>Tap to add</span></div>
+<div class="card item"><span>PRICE PER COUNT<br><b class="gold" id="priceTxt"></b></span><button style="width:auto" onclick="editPrice()">Edit</button></div>
+<div class="row"><div class="card">TODAY COUNT<h2 id="todayCount"></h2></div><div class="card">TODAY PRICE<h2 id="todayPrice"></h2></div></div>
+<div class="card" style="text-align:center">LAST USED<h2 id="lastTxt"></h2><div class="gold" id="waitTxt"></div></div>
+<div class="card" id="backupBox" style="display:none;text-align:center">Backup reminder<br><br><button onclick="exportData()">Save Backup</button></div>
+<button onclick="undo()">Undo Last</button>
+</section>
+<section id="historyPage" class="page">
+<div class="card"><b>Add entry at custom time</b><input type="datetime-local" id="customTime"><button onclick="addCustom()">Add Entry</button></div>
+<div id="list"></div>
+<div class="card" style="text-align:center">Average Gap<h2 id="avgGap"></h2></div>
+</section>
+<section id="reportsPage" class="page">
+<div class="card" style="text-align:center">LAST 7 DAYS<h2 id="weekCount"></h2><div class="bar" id="chart"></div><p class="gold" id="trend"></p></div>
+<div class="card" style="text-align:center">PRICE SUMMARY<h2 id="weekPrice"></h2></div>
+<div class="card" style="text-align:center">MOST ACTIVE TIME<h2 id="peak"></h2></div>
+<button onclick="exportData()">Export Backup</button><br><br>
+<div class="card">Import Backup<input type="file" accept=".json" onchange="importData(event)"></div>
+</section>
+<nav>
+<div class="on" onclick="showPage('homePage',this)">Home</div>
+<div onclick="showPage('historyPage',this)">History</div>
+<div onclick="showPage('reportsPage',this)">Reports</div>
+</nav>
+<script>
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block'});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;document.getElementById('installBtn').style.display='none'})}}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+var entries=JSON.parse(localStorage.getItem('oneLess')||'[]');
+var price=Number(localStorage.getItem('oneLessPrice')||15);
+function el(id){return document.getElementById(id)}
+function save(){localStorage.setItem('oneLess',JSON.stringify(entries));localStorage.setItem('oneLessPrice',price);render()}
+function dayKey(t){var d=new Date(t);d.setHours(d.getHours()-4);return d.toDateString()}
+function fmt(t){return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+function gapText(m){return m<60?m+' min':Math.floor(m/60)+' hr '+(m%60)+' min'}
+function addNow(){entries.push({t:Date.now(),p:price});if(navigator.vibrate)navigator.vibrate(60);save()}
+function undo(){entries.pop();save()}
+function editPrice(){var p=prompt('Price per count',price);if(p>0){price=Number(p);save()}}
+function addCustom(){var v=el('customTime').value;if(!v){alert('Time select pannunga');return}entries.push({t:new Date(v).getTime(),p:price});save()}
+function editEntry(i){var p=prompt('Price',entries[i].p);if(p>0)entries[i].p=Number(p);if(confirm('Delete this entry?'))entries.splice(i,1);save()}
+function showPage(id,btn){var pages=document.querySelectorAll('.page');for(var i=0;i<pages.length;i++)pages[i].classList.remove('on');el(id).classList.add('on');var navs=document.querySelectorAll('nav div');for(var j=0;j<navs.length;j++)navs[j].classList.remove('on');btn.classList.add('on')}
+function exportData(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({entries:entries,price:price})],{type:'application/json'}));a.download='one-less-backup.json';a.click()}
+function importData(ev){var r=new FileReader();r.onload=function(){var d=JSON.parse(r.result);entries=d.entries||[];price=d.price||15;save()};r.readAsText(ev.target.files[0])}
+function render(){
+ entries.sort(function(a,b){return a.t-b.t});
+ var today=entries.filter(function(e){return dayKey(e.t)===dayKey(Date.now())});
+ var sum=today.reduce(function(s,e){return s+e.p},0);
+ el('count').textContent=today.length;el('todayCount').textContent=today.length;
+ el('todayPrice').textContent='Rs. '+sum;el('priceTxt').textContent='Rs. '+price;
+ var lastE=entries[entries.length-1];
+ el('lastTxt').textContent=lastE?fmt(lastE.t)+' - '+gapText(Math.round((Date.now()-lastE.t)/60000))+' ago':'No entry yet';
+ el('waitTxt').textContent=lastE?'Try to wait until '+fmt(lastE.t+90*60000):'';
+ el('backupBox').style.display=(entries.length&&entries.length%20===0)?'block':'none';
+ var html='',gaps=[];
+ for(var i=entries.length-1;i>=0&&i>=entries.length-50;i--){
+  var e=entries[i],prev=entries[i-1];
+  var first=!prev||dayKey(prev.t)!==dayKey(e.t);
+  var g=first?'First of the day':'Gap '+gapText(Math.round((e.t-prev.t)/60000));
+  html+='<div class="card item"><span><b>'+fmt(e.t)+'</b><br><small>'+new Date(e.t).toDateString()+' - '+g+'</small></span><span class="gold">Rs. '+e.p+'</span><button style="width:auto" onclick="editEntry('+i+')">Edit</button></div>';
+ }
+ for(var k=1;k<entries.length;k++){if(dayKey(entries[k-1].t)===dayKey(entries[k].t))gaps.push((entries[k].t-entries[k-1].t)/60000)}
+ el('list').innerHTML=html||'<div class="card">No entries yet</div>';
+ el('avgGap').textContent=gaps.length?gapText(Math.round(gaps.reduce(function(a,b){return a+b},0)/gaps.length)):'-';
+ var days=[];
+ for(var d=6;d>=0;d--){var day=Date.now()-d*86400000;days.push(entries.filter(function(e){return dayKey(e.t)===dayKey(day)}))}
+ var week=[];days.forEach(function(x){week=week.concat(x)});
+ var prevWeek=entries.filter(function(e){return e.t>Date.now()-14*86400000&&e.t<=Date.now()-7*86400000}).length;
+ el('weekCount').textContent=week.length+' count';
+ el('weekPrice').textContent='Rs. '+week.reduce(function(s,e){return s+e.p},0);
+ var max=1;days.forEach(function(x){if(x.length>max)max=x.length});
+ el('chart').innerHTML=days.map(function(x){return '<div style="height:'+(x.length/max*100)+'%"></div>'}).join('');
+ el('trend').textContent=prevWeek?((week.length<=prevWeek?'Down ':'Up ')+Math.abs(Math.round((week.length-prevWeek)/prevWeek*100))+'% vs last week'):'';
+ var hours={};entries.forEach(function(e){var h=new Date(e.t).getHours();hours[h]=(hours[h]||0)+1});
+ var peakH=null,best=0;for(var h in hours){if(hours[h]>best){best=hours[h];peakH=h}}
+ el('peak').textContent=peakH===null?'-':fmt(new Date().setHours(peakH,0,0,0));
+}
+render();setInterval(render,60000);
+</script></body></html>
