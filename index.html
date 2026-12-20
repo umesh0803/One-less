@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0803">
+<title>One Less</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at top,#2a2110,#0a0803 55%);color:#fff8e6;padding:18px 16px 110px}
+h1{text-align:center;margin:5px;font-size:34px}.tag{text-align:center;color:#e8c052;margin-bottom:10px}
+.card{background:linear-gradient(145deg,#211a0e,#14100a);border:1px solid #a98a3e55;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #0008}
+.big{width:240px;height:240px;border-radius:50%;margin:20px auto;background:#171208;border:14px solid #c9a13f;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 45px #c9a13f66,inset 0 0 35px #c9a13f33}
+.big b{font-size:72px;line-height:1}.gold{color:#e8c052}.row{display:flex;gap:12px}.row .card{flex:1;text-align:center;margin:0}
+button{background:linear-gradient(145deg,#f0d27a,#c9a13f);border:0;border-radius:18px;padding:15px;font-weight:bold;font-size:16px;width:100%;color:#171208}
+button.ghost{background:#241c0f;color:#e8c052;border:1px solid #a98a3e}
+input{width:100%;padding:13px;margin:8px 0;border-radius:14px;background:#000;color:#fff;border:1px solid #a98a3e;color-scheme:dark}
+nav{position:fixed;left:12px;right:12px;bottom:12px;display:flex;background:#14100af2;border:1px solid #a98a3e;border-radius:24px;overflow:hidden;z-index:9}
+nav div{flex:1;text-align:center;padding:16px 4px;font-weight:bold;font-size:14px}
+nav .on{background:linear-gradient(145deg,#f0d27a,#c9a13f);color:#000}
+.page{display:none}.page.on{display:block}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px}
+small{color:#c6b287}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{padding:11px 4px;font-size:14px}
+.tabs button.off{background:#241c0f;color:#e8c052;border:1px solid #a98a3e}
+.progress{height:16px;background:#000;border:1px solid #a98a3e;border-radius:99px;overflow:hidden}
+.progress div{height:100%;background:linear-gradient(90deg,#8a6d1f,#f0d27a);border-radius:99px;transition:.5s}
+.win{color:#7ee787;font-weight:bold}.lose{color:#ff7b72;font-weight:bold}
+#installBtn{display:none;margin-bottom:14px;font-size:20px;padding:18px}
+svg{width:100%;height:150px}
+#loginPage{text-align:center;padding-top:70px}
+#app{display:none}
+#userBar{text-align:center;margin-bottom:10px}
+#logoutBtn{width:auto;padding:8px 14px;font-size:13px;margin-left:8px}
+</style></head><body>
+
+<section id="loginPage">
+<h1>One Less</h1><div class="tag">Less today. More tomorrow.</div>
+<div class="card">
+<p>Data safe ah cloud la save aaga login pannunga.</p>
+<button onclick="login()">Login with Google</button>
+<p><small id="loginMsg">Loading...</small></p>
+</div>
+</section>
+
+<div id="app">
+<button id="installBtn" onclick="installApp()">Install App</button>
+<h1>One Less</h1><div class="tag">Less today. More tomorrow.</div>
+<div id="userBar"><small id="userName"></small><button id="logoutBtn" class="ghost" onclick="logout()">Logout</button></div>
+
+<section id="homePage" class="page on">
+<div class="big" onclick="addNow()"><span class="gold">TODAY COUNT</span><b id="count">0</b><span id="targetTxt"></span><small>Tap to add</small></div>
+<div class="row"><div class="card">TODAY PRICE<h2 id="todayPrice"></h2></div><div class="card">BEST GAP<h2 id="bestGap"></h2></div></div>
+<div class="card" style="text-align:center">LAST USED<h2 id="lastTxt"></h2><div class="gold" id="waitTxt"></div><p id="savedTxt"></p></div>
+<div class="card item"><span>PRICE PER COUNT<br><b class="gold" id="priceTxt"></b></span><button style="width:auto" onclick="editPrice()">Edit</button></div>
+<button class="ghost" onclick="undo()">Undo Last</button>
+</section>
+
+<section id="historyPage" class="page">
+<div class="card"><b>Add entry at custom time</b><input type="datetime-local" id="customTime"><button onclick="addCustom()">Add Entry</button></div>
+<div id="list"></div>
+<div class="card" style="text-align:center">Average Gap<h2 id="avgGap"></h2></div>
+</section>
+
+<section id="reportsPage" class="page">
+<div class="tabs">
+<button id="tab-date" onclick="setMode('date')">Date</button>
+<button id="tab-week" onclick="
