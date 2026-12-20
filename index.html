@@ -96,7 +96,7 @@ var entries=[],price=15,mode='week';
 function el(id){return document.getElementById(id)}
 function login(){
 el('loginMsg').textContent='Google open aagudhu...';
-auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).catch(function(e){el('loginMsg').textContent='Login error: '+e.message;});}function logout(){auth.signOut();}auth.onAuthStateChanged(function(u){
+auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){el('loginMsg').textContent='Login error: '+e.message;});}function logout(){auth.signOut();}auth.onAuthStateChanged(function(u){
 user=u;if(unsub){unsub();unsub=null}
 if(!u){el('loginPage').style.display='block';el('app').style.display='none';el('loginMsg').textContent='';return}
 el('loginPage').style.display='none';el('app').style.display='block';
