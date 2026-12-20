@@ -201,8 +201,8 @@ for(var c=1;c<today.length;c++){
 var gap=(today[c].t-today[c-1].t)/60000;
 if(c>=2){var need=(today[c-1].t-today[c-2].t)/60000+5;var won=gap>=need;total++;if(won)wins++;
 ch='<div class="card item"><span><b>'+fmt(today[c-1].t)+' - '+fmt(today[c].t)+'</b><br><small>Gap '+gapText(gap)+' / Target '+gapText(need)+'</small></span><span class="'+(won?'win':'lose')+'">'+(won?'WIN':'LOSE')+'</span></div>'+ch;}}
-el('challengeScore').textContent=total?'Score: '+wins+' / '+total+' WIN':'';
-el('challengeList').innerHTML=ch||'<div class="card">Innaiku innum challenge mudiyala</div>';}
+if(el('challengeScore'))el('challengeScore').textContent=total?'Score: '+wins+' / '+total+' WIN':'';
+if(el('challengeList'))el('challengeList').innerHTML=ch||'<div class="card">Innaiku innum challenge mudiyala</div>';}
 render();setInterval(render,30000);
 </script></body></html>
 <h2 id="challengeScore"></h2></div>
